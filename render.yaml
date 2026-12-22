@@ -1,0 +1,27 @@
+# Render reads this file when you choose New > Blueprint and pick this repo.
+services:
+  - type: web
+    name: steel
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: READER_DAILY_LIMIT
+        value: "50"
+      # Render asks you for these three. They are never stored in this repo.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        sync: false

@@ -1,0 +1,735 @@
+{
+ "editionDate": "2026-12-22",
+ "reportedAt": "2026-12-22T20:46:00Z",
+ "stories": [
+  {
+   "topic": "Technology and trade",
+   "headline": "Congress votes to bar sales of top AI chips to China; bill goes to Trump",
+   "summary": "The House approved the package 331–0 on Monday, a day after the Senate passed it without opposition. It becomes law if President Trump signs it. In reports through Tuesday, he had not said whether he will.",
+   "summarySources": [
+    1,
+    2,
+    3
+   ],
+   "questions": [
+    {
+     "text": "What would the bill actually do?",
+     "kind": "fact",
+     "answer": {
+      "body": "- Block sales of the most advanced AI chips to China, Russia, Iran and North Korea for at least 18 months. After that, the cutoff can be adjusted.\n- Give Congress 15 days’ notice before the Commerce Department approves sales of less powerful chips.\n- Require exported chips to carry a way to check where they are.\n- Raise civil fines to as much as $1.2 million.",
+      "sides": null,
+      "sources": [
+       3,
+       1
+      ]
+     },
+     "followUps": [
+      {
+       "text": "Would tracking the chips work?",
+       "kind": "fact",
+       "answer": {
+        "body": "Only partly, according to one expert. University of Illinois professor Rakesh Kumar told NPR that a tracker helps only after a chip has been switched on.",
+        "sides": null,
+        "sources": [
+         3
+        ]
+       }
+      },
+      {
+       "text": "Which chips are covered?",
+       "kind": "fact",
+       "answer": {
+        "body": "The strictest limits reach chips such as Nvidia’s Blackwell line, according to Rep. Brian Mast, the Republican who chairs the House Foreign Affairs Committee.",
+        "sides": null,
+        "sources": [
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "Is this a good idea?",
+     "kind": "judgment",
+     "answer": {
+      "body": "",
+      "sides": [
+       {
+        "label": "The case for",
+        "text": "Rivals shouldn’t get chips that could strengthen them against the U.S., and existing limits were evaded. Supporters in both parties also want Congress to have a say before sales are approved."
+       },
+       {
+        "label": "The case against",
+        "text": "Chip-equipment maker ASML warns of supply-chain disruption. European and Japanese officials object to pressure on allies to match U.S. rules. China calls national security a pretext for holding back its technology."
+       }
+      ],
+      "sources": [
+       1,
+       3,
+       2
+      ]
+     }
+    },
+    {
+     "text": "What is the Nvidia scandal behind this?",
+     "kind": "fact",
+     "answer": {
+      "body": "Nvidia CEO Jensen Huang acknowledged an affair with a former executive of Megaspeed, a Singapore-based company. Megaspeed has faced questions about whether it helped get restricted chips into China, and several congressional investigations are under way.\n\nNvidia says the Megaspeed claims were investigated and found to be false. NPR reported that Huang told Congress some advanced chips did end up in China.",
+      "sides": null,
+      "sources": [
+       1,
+       3
+      ]
+     },
+     "followUps": [
+      {
+       "text": "Is Huang still running Nvidia?",
+       "kind": "fact",
+       "answer": {
+        "body": "Yes. Nvidia announced his resignation on November 12, and the board brought him back as CEO on November 23.",
+        "sides": null,
+        "sources": [
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "Could Trump veto it?",
+     "kind": "fact",
+     "answer": {
+      "body": "Yes, but Congress could override him with a two-thirds vote in each chamber. The House cleared that bar easily on Monday, and last week it overrode a different veto 415–5. An override would need both chambers back in session.",
+      "sides": null,
+      "sources": [
+       4,
+       2,
+       5
+      ]
+     }
+    },
+    {
+     "text": "Could the bill die without a veto?",
+     "kind": "fact",
+     "pinned": true,
+     "answer": {
+      "body": "Possibly. An unsigned bill normally becomes law after 10 days, not counting Sundays. If Congress has adjourned and the president can’t send it back, the bill dies instead. That’s called a pocket veto.\n\nMonday was the House’s last meeting day before this Congress ends in early January, so timing matters. We found no reporting on whether this is likely.",
+      "sides": null,
+      "sources": [
+       5,
+       2
+      ]
+     }
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "outlet": "Yahoo News",
+     "title": "",
+     "url": "https://www.yahoo.com/news/us/article/congress-passes-ai-chip-export-controls-amid-fallout-from-nvidia-scandal-110940824.html"
+    },
+    {
+     "n": 2,
+     "outlet": "Quartz",
+     "title": "",
+     "url": "https://qz.com/house-passes-ai-chip-export-controls-trump-122126"
+    },
+    {
+     "n": 3,
+     "outlet": "The Boston Report",
+     "title": "",
+     "url": "https://thebostonreport.com/2026/12/22/house-passes-ai-chip-export-controls-331-0/"
+    },
+    {
+     "n": 4,
+     "outlet": "Gizmodo",
+     "title": "",
+     "url": "https://gizmodo.com/chip-export-control-bill-goes-to-trumps-desk-after-331-to-zero-vote-in-house-2000855095"
+    },
+    {
+     "n": 5,
+     "outlet": "U.S. Constitution, Article I, Section 7",
+     "title": "",
+     "url": null
+    }
+   ]
+  },
+  {
+   "topic": "Weather and travel",
+   "headline": "Storm threatens Christmas travel as 150,000 in Washington state wait for power",
+   "summary": "A large storm was building over the middle of the country Tuesday and should reach the Northeast by Wednesday afternoon or night. In Washington state, nearly 150,000 homes and businesses were still without power after a weekend storm. The peak was about 500,000.",
+   "summarySources": [
+    1,
+    2
+   ],
+   "questions": [
+    {
+     "text": "Where and when will travel be worst?",
+     "kind": "fact",
+     "answer": {
+      "body": "- Tuesday: snow from the Rockies into the Plains; severe thunderstorms from Texas and Oklahoma toward the lower Mississippi Valley.\n- Wednesday: flight delays possible across the central and eastern U.S.; snow and wind from the Plains to the upper Midwest.\n- Christmas Eve: major delays possible near the East Coast, especially early.\n- Christmas Day: clearing in most of the East; heavy lake-effect snow near the Great Lakes.",
+      "sides": null,
+      "sources": [
+       2
+      ]
+     },
+     "followUps": [
+      {
+       "text": "How much snow is expected?",
+       "kind": "fact",
+       "answer": {
+        "body": "At least 5 inches from northwestern Missouri through central Iowa, eastern Minnesota and northwestern Wisconsin into Michigan’s western Upper Peninsula. A few spots near Lake Superior could top a foot.",
+        "sides": null,
+        "sources": [
+         2
+        ]
+       }
+      },
+      {
+       "text": "Is there another storm after this one?",
+       "kind": "fact",
+       "answer": {
+        "body": "Maybe. An East Coast storm is possible Sunday into Monday, but its path isn’t clear yet. The Northwest is also expected to see more rain, wind and mountain snow on Saturday.",
+        "sides": null,
+        "sources": [
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "When will Seattle get its power back?",
+     "kind": "fact",
+     "answer": {
+      "body": "There’s no date yet. Puget Sound Energy, the state’s largest utility, had not given a restoration time as of Tuesday. The forecast is for rain and about 45°F from Wednesday through Christmas.",
+      "sides": null,
+      "sources": [
+       1
+      ]
+     },
+     "followUps": [
+      {
+       "text": "Did other states lose power?",
+       "kind": "fact",
+       "answer": {
+        "body": "Yes. California and Oregon also had outages after the weekend’s storms.",
+        "sides": null,
+        "sources": [
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "What should I do if I’m flying?",
+     "kind": "fact",
+     "answer": {
+      "body": "Check your flight before you leave for the airport, Transportation Secretary Sean Duffy advises. Wednesday is expected to be the busiest day, with nearly 50,000 U.S. flights.",
+      "sides": null,
+      "sources": [
+       1
+      ]
+     }
+    },
+    {
+     "text": "Are airports ready this time?",
+     "kind": "fact",
+     "answer": {
+      "body": "They’re preparing. Airlines have moved planes and crews, and eastern airports are checking staffing. Seattle’s airport struggled last weekend: about 5 inches of snow led to hundreds of cancellations and stranded thousands. The FAA sent an inspector to review its response.",
+      "sides": null,
+      "sources": [
+       1
+      ]
+     }
+    },
+    {
+     "text": "Why do reports say both 120 million and 220 million people?",
+     "kind": "fact",
+     "pinned": true,
+     "answer": {
+      "body": "They’re measuring different things. The AP’s 120 million is an estimate of Americans traveling over the holidays. The Weather Channel’s 220 million appears to count people in areas the storm could affect, whether or not they have a trip planned.",
+      "sides": null,
+      "sources": [
+       1,
+       2
+      ]
+     }
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "outlet": "AP via CP24",
+     "title": "",
+     "url": "https://www.cp24.com/news/world/2026/12/22/severe-storms-threaten-to-snarl-holiday-travel-as-seattle-faces-lingering-power-outages/"
+    },
+    {
+     "n": 2,
+     "outlet": "The Weather Channel",
+     "title": "",
+     "url": "https://weather.com/2026/12/22/travel/christmas-travel-forecast-storm"
+    },
+    {
+     "n": 3,
+     "outlet": "Yahoo News Australia",
+     "title": "",
+     "url": "https://au.news.yahoo.com/us-braces-storm-could-bring-020938388.html"
+    }
+   ]
+  },
+  {
+   "topic": "Health care",
+   "headline": "Health care package clears Congress and awaits Trump’s signature",
+   "summary": "The Senate passed the Health Care Extenders and Improvement Act by voice vote Sunday. The House had approved it 358–6 on December 14. It raises Medicare pay for doctors, sets hospital price-disclosure rules and limits some practices of drug-benefit middlemen.",
+   "summarySources": [
+    1,
+    2
+   ],
+   "questions": [
+    {
+     "text": "Will this change what I pay?",
+     "kind": "fact",
+     "answer": {
+      "body": "Not soon for most people, based on the provisions reported so far. Hospital price disclosure becomes federal law in 2028. Health plans must give members real-time cost estimates starting in 2029.\n\nThe bill also tries to bring cheaper generic drugs to market, but the coverage we used gives no estimate of savings.",
+      "sides": null,
+      "sources": [
+       1,
+       3
+      ]
+     },
+     "followUps": [
+      {
+       "text": "What was left out?",
+       "kind": "fact",
+       "answer": {
+        "body": "A $35 insulin cap for private insurance, a return of the larger Affordable Care Act subsidies, and an overhaul of how surprise-bill disputes are settled. Earlier Medicaid cuts also stay in place.",
+        "sides": null,
+        "sources": [
+         1
+        ]
+       }
+      },
+      {
+       "text": "Who are the drug-benefit middlemen?",
+       "kind": "fact",
+       "answer": {
+        "body": "Pharmacy benefit managers. They run drug coverage for insurers and employers. In “spread pricing,” they charge a plan more than they pay the pharmacy and keep the difference. The bill bans that in Medicaid.",
+        "sides": null,
+        "sources": [
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "Is it a good bill?",
+     "kind": "judgment",
+     "answer": {
+      "body": "",
+      "sides": [
+       {
+        "label": "The case for",
+        "text": "Doctor and medical-school groups praised parts of it. Independent pharmacists back the new limits on drug-benefit middlemen. Supporters say clearer prices will help patients."
+       },
+       {
+        "label": "The case against",
+        "text": "Ryan Long of the Paragon Health Institute says a temporary doctor raise puts off lasting reform. Sen. Josh Hawley objected to a provision he said would make it harder to petition the FDA for limits on abortion pills. A statement reported by the Daily Caller says Congress clarified that those petitions are preserved."
+       }
+      ],
+      "sources": [
+       3,
+       1,
+       4,
+       5
+      ]
+     }
+    },
+    {
+     "text": "What changes for people on Medicare?",
+     "kind": "fact",
+     "answer": {
+      "body": "- Doctors avoid a 2.3% pay cut in 2027 and get a raise of about 2.4% that year instead.\n- Medicare can cover some pharmacy services.\n- From 2029, private Medicare Advantage plans must handle most prior authorizations electronically, with time standards.",
+      "sides": null,
+      "sources": [
+       1,
+       3
+      ]
+     },
+     "followUps": [
+      {
+       "text": "What is prior authorization?",
+       "kind": "fact",
+       "answer": {
+        "body": "It’s when a health plan must approve a treatment or service before it agrees to pay for it.",
+        "sides": null,
+        "sources": [
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "How much does it cost?",
+     "kind": "fact",
+     "answer": {
+      "body": "About $12.5 billion over five years, according to a Congressional Budget Office estimate reported by The Center Square.",
+      "sides": null,
+      "sources": [
+       3
+      ]
+     }
+    },
+    {
+     "text": "How did my senators vote?",
+     "kind": "fact",
+     "pinned": true,
+     "answer": {
+      "body": "There’s no record. The Senate used a voice vote, in which members call out yes or no and individual votes aren’t written down. The House took a recorded vote, 358–6, so you can look up your representative.",
+      "sides": null,
+      "sources": [
+       6,
+       1
+      ]
+     }
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "outlet": "Managed Healthcare Executive",
+     "title": "",
+     "url": "https://www.managedhealthcareexecutive.com/view/congress-passes-bipartisan-health-care-package-that-directly-impacts-medicare"
+    },
+    {
+     "n": 2,
+     "outlet": "AJMC",
+     "title": "",
+     "url": "https://www.ajmc.com/view/year-end-health-care-package-clears-congress-awaits-trump-signature"
+    },
+    {
+     "n": 3,
+     "outlet": "The Center Square via Just the News",
+     "title": "",
+     "url": "https://justthenews.com/nation/states/center-square/federal-health-care-bill-boosting-medicare-price-transparency-become"
+    },
+    {
+     "n": 4,
+     "outlet": "Yahoo News",
+     "title": "",
+     "url": "https://www.yahoo.com/news/politics/articles/bipartisan-health-bill-passes-11th-124556666.html"
+    },
+    {
+     "n": 5,
+     "outlet": "Daily Caller",
+     "title": "",
+     "url": "https://dailycaller.com/2026/12/21/health-care-extenders-improvement-act-senate-josh-hawley-rick-scott-bill-cassidy-clear-labels/"
+    },
+    {
+     "n": 6,
+     "outlet": "Modern Healthcare",
+     "title": "",
+     "url": "https://www.modernhealthcare.com/politics-regulation/mh-congress-healthcare-package-passed/"
+    }
+   ]
+  },
+  {
+   "topic": "Federal property",
+   "headline": "Government agrees to sell Red Cross headquarters to Trump’s library foundation for $25 million",
+   "summary": "The General Services Administration (GSA), which manages federal buildings, signed the contract Monday. It covers a three-building complex near the White House that the Red Cross has used for more than a century. The sale is expected to close within 90 days. The Red Cross says it wasn’t consulted.",
+   "summarySources": [
+    1,
+    2,
+    3
+   ],
+   "questions": [
+    {
+     "text": "Is the sale legal?",
+     "kind": "judgment",
+     "answer": {
+      "body": "",
+      "sides": [
+       {
+        "label": "The government’s case",
+        "text": "The GSA says the sale follows current law. It relies on a 2004 statute that it says allows the sale despite other restrictions."
+       },
+       {
+        "label": "The Red Cross’s case",
+        "text": "It sees no legal basis. Congress gave it permanent use of the site in 1913, and Axios reports that its charter requires the government to keep ownership."
+       }
+      ],
+      "sources": [
+       2,
+       1
+      ]
+     },
+     "followUps": [
+      {
+       "text": "Has a court weighed in?",
+       "kind": "fact",
+       "answer": {
+        "body": "We found no report of a ruling as of midday Tuesday.",
+        "sides": null,
+        "sources": [
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "Is $25 million a fair price?",
+     "kind": "judgment",
+     "answer": {
+      "body": "",
+      "sides": [
+       {
+        "label": "The government’s case",
+        "text": "The GSA says $25 million is more than an outside appraiser’s figure. It says letting the Red Cross stay lowers the property’s price."
+       },
+       {
+        "label": "The critics’ case",
+        "text": "The city assesses the property at more than $111 million, over four times the price. It wasn’t offered publicly, and no competing bids were sought."
+       }
+      ],
+      "sources": [
+       4,
+       5,
+       2,
+       6
+      ]
+     }
+    },
+    {
+     "text": "Will the Red Cross have to move?",
+     "kind": "fact",
+     "answer": {
+      "body": "The GSA says no, but it didn’t explain to The Washington Post how or where the Red Cross would stay on the site. The White House and GSA have agreed to meet with the organization. No date was set.",
+      "sides": null,
+      "sources": [
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "text": "What would the building be used for?",
+     "kind": "fact",
+     "answer": {
+      "body": "That isn’t settled. Trump suggested last week that it could hold a museum for his presidential library or an expanded West Wing. On Tuesday he said it would benefit future presidents and the country.",
+      "sides": null,
+      "sources": [
+       2
+      ]
+     }
+    },
+    {
+     "text": "Can Congress stop it?",
+     "kind": "fact",
+     "answer": {
+      "body": "It could try. Rep. Jared Moskowitz, a Florida Democrat, said he would back a ban on the sale in a government funding bill. The next funding deadline comes two days before the expected closing. Democrats take the House majority in January.",
+      "sides": null,
+      "sources": [
+       2,
+       7
+      ]
+     }
+    },
+    {
+     "text": "Who is paying for it?",
+     "kind": "fact",
+     "pinned": true,
+     "answer": {
+      "body": "The foundation is the buyer, but it isn’t known how it will raise the money. It’s also unclear whether taxpayers could end up covering the cost of converting the building.",
+      "sides": null,
+      "sources": [
+       2
+      ]
+     }
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "outlet": "The Washington Post",
+     "title": "",
+     "url": "https://www.washingtonpost.com/investigations/2026/12/21/trump-administration-signs-deal-sell-red-cross-headquarters-presidents-library-foundation/"
+    },
+    {
+     "n": 2,
+     "outlet": "Axios",
+     "title": "",
+     "url": "https://www.axios.com/2026/12/22/trump-red-cross-sale-presidents-library-foundation"
+    },
+    {
+     "n": 3,
+     "outlet": "Forbes",
+     "title": "",
+     "url": "https://www.forbes.com/sites/siladityaray/2026/12/22/trump-says-deal-is-done-transferring-red-cross-building-to-his-library-as-25-million-sale-draws-backlash/"
+    },
+    {
+     "n": 4,
+     "outlet": "Raw Story",
+     "title": "",
+     "url": "https://www.rawstory.com/trump-red-cross-headquarters/"
+    },
+    {
+     "n": 5,
+     "outlet": "Yahoo News",
+     "title": "",
+     "url": "https://www.yahoo.com/news/politics/articles/trump-administration-sells-red-cross-001746551.html"
+    },
+    {
+     "n": 6,
+     "outlet": "Democracy Now",
+     "title": "",
+     "url": "https://www.democracynow.org/2026/12/22/headlines"
+    },
+    {
+     "n": 7,
+     "outlet": "Yahoo News",
+     "title": "",
+     "url": "https://www.yahoo.com/news/us/article/congress-passes-ai-chip-export-controls-amid-fallout-from-nvidia-scandal-110940824.html"
+    }
+   ]
+  },
+  {
+   "topic": "Military and foreign affairs",
+   "headline": "Iran blames U.S. for drone strike that killed four in Iraq; U.S. has not claimed it",
+   "summary": "The strike hit a vehicle in southern Iraq on Monday, killing three Iranians and one Iraqi. Iran’s Foreign Ministry blamed the United States. U.S. Central Command declined to comment.",
+   "summarySources": [
+    1,
+    2,
+    3
+   ],
+   "questions": [
+    {
+     "text": "Did the U.S. do it?",
+     "kind": "fact",
+     "answer": {
+      "body": "It hasn’t been confirmed. Iran and the Iraqi militia Kataib Hezbollah both say yes. The U.S. has neither claimed the strike nor explained it. A Breitbart report argued that Iraq’s own security services are also plausible suspects.",
+      "sides": null,
+      "sources": [
+       1,
+       3,
+       4
+      ]
+     },
+     "followUps": [
+      {
+       "text": "What does Iraq’s government say?",
+       "kind": "fact",
+       "answer": {
+        "body": "Prime Minister Ali al-Zaidi condemned the strike. His government has also been trying to limit the influence of Iran-backed armed groups in the country.",
+        "sides": null,
+        "sources": [
+         1,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "Who was killed?",
+     "kind": "fact",
+     "answer": {
+      "body": "Iraqi officials, speaking anonymously to the AP, said the dead were a commander in Kataib Hezbollah and three Iranian advisers tied to Iran’s Revolutionary Guard. The militia published their names and called them its fighters.",
+      "sides": null,
+      "sources": [
+       2,
+       3
+      ]
+     },
+     "followUps": [
+      {
+       "text": "What is Kataib Hezbollah?",
+       "kind": "fact",
+       "answer": {
+        "body": "An Iraqi militia backed by Iran. It has attacked American interests in Iraq, and the U.S. has killed several of its senior commanders. It hasn’t claimed an attack on a U.S. target since April.",
+        "sides": null,
+        "sources": [
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "How has Iran responded?",
+     "kind": "fact",
+     "answer": {
+      "body": "Its Revolutionary Guard says it attacked U.S. Patriot missile-defense batteries in Kuwait early Tuesday, claiming the drone was launched from there. We didn’t find U.S. or Kuwaiti confirmation in the reports we used.",
+      "sides": null,
+      "sources": [
+       1,
+       4
+      ]
+     }
+    },
+    {
+     "text": "Why does this matter in the U.S.?",
+     "kind": "fact",
+     "answer": {
+      "body": "American forces are in the region, and Iran says it has already struck back at them. The AP reports this was the first strike in months on Iran-backed militias or Iranian personnel in Iraq, so it could restart a cycle of attacks.",
+      "sides": null,
+      "sources": [
+       2,
+       1
+      ]
+     }
+    },
+    {
+     "text": "How do we know any of this?",
+     "kind": "fact",
+     "pinned": true,
+     "answer": {
+      "body": "Mostly from people with a stake in the story: unnamed Iraqi officials, Iran’s government and state media, and the militia itself. Reports agree that four people were killed in a vehicle. Who launched the drone, and from where, rests on claims.",
+      "sides": null,
+      "sources": [
+       2,
+       3,
+       1
+      ]
+     }
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "outlet": "Democracy Now",
+     "title": "",
+     "url": "https://www.democracynow.org/2026/12/22/headlines"
+    },
+    {
+     "n": 2,
+     "outlet": "AP via The Washington Post",
+     "title": "",
+     "url": "https://www.washingtonpost.com/world/2026/12/22/iran-iraq-us-drone-strike-hezbollah-militia/c322dd50-fdeb-11f1-80de-af242cb53285_story.html"
+    },
+    {
+     "n": 3,
+     "outlet": "Al Jazeera",
+     "title": "",
+     "url": "https://aljazeera.com/news/2026/12/22/mystery-drone-attack-kills-one-iraqi-and-three-iranians-what-do-we-know"
+    },
+    {
+     "n": 4,
+     "outlet": "Breitbart",
+     "title": "",
+     "url": "https://www.breitbart.com/middle-east/2026/12/22/iran-condemns-suspected-u-s-airstrike-in-iraq/"
+    },
+    {
+     "n": 5,
+     "outlet": "Al Arabiya",
+     "title": "",
+     "url": "https://english.alarabiya.net/News/middle-east/2026/12/22/drone-strike-in-iraq-kills-kataib-hezbollah-commander-three-iranians"
+    }
+   ]
+  }
+ ]
+}

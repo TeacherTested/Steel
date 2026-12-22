@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--head-->
+<meta name="theme-color" content="#0f0f0f">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="rail">
+    <h1><a href="/">STEEL</a></h1>
+    <p id="intro">Tap a question to see what’s known and where it came from.</p>
+    <ol id="index"></ol>
+  </header>
+  <main>
+    <div id="cards"><!--stories--></div>
+    <section class="done" id="done">
+      <h2 id="end" hidden></h2>
+      <details>
+        <summary>How stories are chosen</summary>
+        <p>A story qualifies when several independent outlets report it and it affects many people in the country, through law, the economy, public safety, health, federal action or military risk. Celebrity news, sports and opinion pieces don’t qualify. An editor reviews each story before it appears.</p>
+      </details>
+      <details>
+        <summary>How answers are written</summary>
+        <p>Answers are written by AI from published reporting, and each one links its sources. When a question depends on values, Steel gives the strongest case for each side and doesn’t pick one.</p>
+        <p>The editor reviews the first set of answers on each story. Answers to follow-ups and reader questions are written the first time someone taps them and checked by a second AI pass, so they can contain mistakes. Use “Report a problem” under any answer.</p>
+      </details>
+      <details>
+        <summary>How questions are ordered</summary>
+        <p>Questions move up when more of the people who see them tap them. “Worth asking” marks one question per story that keeps its place however few taps it gets.</p>
+        <p>Steel keeps a random ID in a cookie so each reader counts once per question. It isn’t tied to your name or used for ads.</p>
+      </details>
+    </section>
+  </main>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

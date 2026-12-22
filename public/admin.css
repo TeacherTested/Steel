@@ -1,0 +1,23 @@
+.desk{max-width:920px;margin:auto;padding:24px 16px 80px}
+.desk>header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+.desk h1{font-size:38px}.desk h2{font-size:30px;margin:38px 0 6px}.desk h3{font-size:25px;line-height:1.12}
+.desk h4{font:600 17px/1.4 Barlow,sans-serif;margin:16px 0 4px;color:var(--pale)}
+.note{color:var(--dim)}
+.login{max-width:360px;display:grid;gap:12px;margin-top:12vh}
+.login input{width:100%}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border-radius:6px;overflow:hidden}
+.nums div{background:var(--panel);padding:14px 16px}.nums b{display:block;font:700 34px/1.1 "Barlow Condensed",sans-serif}.nums span{font-size:15px;color:var(--dim);line-height:1.35;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.bar form{display:flex;flex:1 1 320px;gap:10px}.bar form input{flex:1}
+.item{background:var(--panel);border-radius:6px;margin:12px 0;padding:16px 18px}
+.item>.bar{margin-bottom:0}.item .btn{min-height:44px;padding:0 14px}
+.item textarea,.item input[type=text]{width:100%;display:block;margin:4px 0 10px}
+.item textarea{min-height:120px;resize:vertical;field-sizing:content}
+.flag{border-left:3px solid var(--warn);padding:6px 0 6px 12px;margin:8px 0;color:var(--warn)}
+.flag.small{border-color:var(--edge);color:var(--dim)}
+.qa{border-top:1px solid var(--line);padding:12px 0}.qa.child{margin-left:18px;padding-left:14px;border-left:2px solid var(--steel)}
+.qa .t{font-weight:600}.qa.off .t{text-decoration:line-through;color:var(--dim)}
+.qa .link{font-size:15px;font-weight:500;margin-right:16px}
+.job{background:var(--steel);color:var(--on);border-radius:6px;padding:14px 18px;font-weight:600;margin:14px 0}
+.job progress{width:100%;margin-top:8px;accent-color:var(--on)}
+.msg{color:var(--warn);min-height:1.5em;margin:8px 0}
