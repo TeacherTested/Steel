@@ -64,7 +64,9 @@ export async function createApp({ store, newsroom, auth, today, siteUrl = '', se
     render(res, [story], story);
   });
   app.get('/admin', (req, res) => res.set('X-Robots-Tag', 'noindex').sendFile(`${PUBLIC}admin.html`));
-  app.get('/healthz', async (req, res) => { await store.count(); res.json({ ok: true }); });
+  // The host asks for this every few seconds. It must not touch the database, or a
+  // database that sleeps when idle would never sleep. Steel won't start without one anyway.
+  app.get('/healthz', (req, res) => res.json({ ok: true }));
   app.use(express.static(PUBLIC, { index: false, maxAge: secure ? '1h' : 0 }));
 
   // ---- readers ----------------------------------------------------------

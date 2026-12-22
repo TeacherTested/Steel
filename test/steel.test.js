@@ -259,6 +259,12 @@ test('the second-tap rate counts readers who kept going', async t => {
   assert.deepEqual(reading, { opened: 2, second: 1, readers: 2, taps: 3 });
 });
 
+test('the health check leaves the database alone', async t => {
+  const s = await steel(t, { claude: false });
+  for (const name of Object.keys(s.store)) s.store[name] = () => assert.fail(`the health check used the database (${name})`);
+  assert.deepEqual((await s.person()('/healthz')).json, { ok: true });
+});
+
 test('pages carry the headlines, escaped, and links that preview', async t => {
   const s = await steel(t, { sample: true, claude: false });
   await s.signIn();
