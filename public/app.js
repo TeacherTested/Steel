@@ -158,7 +158,7 @@ function storyCard(story, i, total, canAsk) {
     h('div', { className: 'top' }, h('div', {}, h('span', {}, story.topic), total > 1 && h('span', {}, `${i + 1} of ${total}`)), h('h2', {}, story.headline)),
     h('div', { className: 'body' },
       h('div', { className: 'lead' }, h('h3', {}, 'What happened'), prose(story.summary), sourceLinks(story.summarySources, story.sources)),
-      h('div', { className: 'meta' }, h('span', {}, `Reported as of ${asOf(story.reportedAt)}`), share(story)),
+      h('div', { className: 'meta' }, h('span', {}, `Reported as of ${asOf(story.reportedAt)}${story.auto ? ' · Published automatically' : ''}`), share(story)),
       list, more, canAsk && askBox(story, list, card)));
 
   new IntersectionObserver((entries, watcher) => {

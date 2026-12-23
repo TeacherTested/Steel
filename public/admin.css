@@ -21,3 +21,6 @@
 .job{background:var(--steel);color:var(--on);border-radius:6px;padding:14px 18px;font-weight:600;margin:14px 0}
 .job progress{width:100%;margin-top:8px;accent-color:var(--on)}
 .msg{color:var(--warn);min-height:1.5em;margin:8px 0}
+.morning{background:var(--panel);border-radius:6px;padding:14px 16px;margin:14px 0;display:grid;gap:6px 14px;align-items:center}
+.morning label{font-weight:600}.morning select{width:100%}.morning p{margin:0}
+@media(min-width:620px){.morning{grid-template-columns:auto minmax(0,1fr)}.morning p{grid-column:1/-1}}

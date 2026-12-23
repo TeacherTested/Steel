@@ -14,8 +14,6 @@ services:
         value: production
       - key: SESSION_SECRET
         generateValue: true
-      - key: CRON_SECRET
-        generateValue: true
       - key: READER_DAILY_LIMIT
         value: "50"
       # Render asks you for these three. They are never stored in this repo.

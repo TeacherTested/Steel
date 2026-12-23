@@ -9,7 +9,7 @@ export const readCookies = req => Object.fromEntries((req.headers.cookie || '').
   return i < 0 ? ['', ''] : [c.slice(0, i).trim(), c.slice(i + 1).trim()];
 }));
 
-export function createAuth({ password, secret, cronSecret, secure }) {
+export function createAuth({ password, secret, secure }) {
   const key = secret || randomBytes(32).toString('hex');
   // Changing the password signs everyone out.
   const sign = exp => createHmac('sha256', key).update(`${exp}.${password}`).digest('hex');
@@ -29,6 +29,5 @@ export function createAuth({ password, secret, cronSecret, secure }) {
       const [exp, mark] = (readCookies(req).steel_editor || '').split('.');
       return !!mark && Number(exp) > Date.now() && same(mark, sign(exp));
     },
-    isCron: req => !!cronSecret && same(req.headers.authorization || '', `Bearer ${cronSecret}`),
   };
 }

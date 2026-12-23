@@ -8,7 +8,7 @@ export class NotNow extends Error {} // a message that is safe to show a reader
 const RETRY_UNKNOWN_MS = 6 * 3600 * 1000;
 const MAX_DEPTH = 3;
 
-export function createNewsroom({ ai, store, today, readerLimit = 200 }) {
+export function createNewsroom({ ai, store, today, readerLimit = 50, stayAwake = () => () => {} }) {
   // Keep only source numbers that exist, and drop any marks left in the text.
   const cleaner = sources => {
     const known = new Set(sources.map(s => s.n));
@@ -46,27 +46,37 @@ export function createNewsroom({ ai, store, today, readerLimit = 200 }) {
   async function writeStory(topic) {
     const { notes, sources } = await ai.research({ system: P.RULES, prompt: P.researchPrompt({ topic, today: today().long }), maxSearches: 7 });
     if (!sources.length) throw new Error('No reporting was found for this story.');
-    const raw = await ai.shape({ system: P.RULES, prompt: P.storyPrompt({ topic, notes, sources, today: today().long }), schema: P.storySchema });
-
     const clean = cleaner(sources);
-    const taken = new Set(raw.questions.map(x => x.question.toLowerCase()));
-    const kept = raw.questions.slice(0, 7).map(x => {
-      const answer = readAnswer(x, clean);
-      return answer && { text: clean.text(x.question), kind: x.kind, answer, wants: x.worth_asking && x.kind === 'fact',
-        followUps: followUpsFrom(x, clean, taken).map(text => ({ text })) };
-    }).filter(Boolean);
-    if (kept.length < 3) throw new Error('Too few of the answers had sources to make a story.');
-    const pin = kept.find(x => x.wants) ?? kept.filter(x => x.kind === 'fact').at(-1);
-    const story = {
-      topic: clean.text(raw.topic), headline: clean.text(raw.headline).replace(/\.$/, ''), summary: clean.text(raw.summary),
-      summarySources: clean.nums(raw.summary_sources), notes, sources,
-      questions: kept.map(({ wants, ...x }) => ({ ...x, pinned: x.text === pin?.text })),
+
+    const write = async fixes => {
+      const raw = await ai.shape({ system: P.RULES, prompt: P.storyPrompt({ topic, notes, sources, today: today().long, fixes }), schema: P.storySchema });
+      const taken = new Set(raw.questions.map(x => x.question.toLowerCase()));
+      const kept = raw.questions.slice(0, 7).map(x => {
+        const answer = readAnswer(x, clean);
+        return answer && { text: clean.text(x.question), kind: x.kind, answer, wants: x.worth_asking && x.kind === 'fact',
+          followUps: followUpsFrom(x, clean, taken).map(text => ({ text })) };
+      }).filter(Boolean);
+      if (kept.length < 3) throw new Error('Too few of the answers had sources to make a story.');
+      const pin = kept.find(x => x.wants) ?? kept.filter(x => x.kind === 'fact').at(-1);
+      const story = {
+        topic: clean.text(raw.topic), headline: clean.text(raw.headline).replace(/\.$/, ''), summary: clean.text(raw.summary),
+        summarySources: clean.nums(raw.summary_sources), notes, sources,
+        questions: kept.map(({ wants, ...x }) => ({ ...x, pinned: x.text === pin?.text })),
+      };
+      story.flags = await check(describe(story), notes);
+      if (!story.summarySources.length) story.flags.unshift({ where: 'Summary', problem: 'The summary has no source.', serious: true });
+      return story;
     };
 
-    story.flags = await check(describe(story), notes);
+    // One rewrite when the fact-check finds something serious. Keep whichever came out cleaner.
+    const serious = s => s.flags.filter(f => f.serious);
+    let story = await write();
+    if (serious(story).length) {
+      const second = await write(serious(story)).catch(err => { console.error(err); return null; });
+      if (second && serious(second).length < serious(story).length) story = second;
+    }
     const sites = new Set(sources.map(s => siteOf(s.url)));
     if (sites.size < 3) story.flags.unshift({ where: 'Sources', problem: `Only ${sites.size} separate ${sites.size === 1 ? 'outlet was' : 'outlets were'} found. Steel aims for at least three.`, serious: true });
-    if (!story.summarySources.length) story.flags.unshift({ where: 'Summary', problem: 'The summary has no source.', serious: true });
     return story;
   }
 
@@ -77,13 +87,14 @@ export function createNewsroom({ ai, store, today, readerLimit = 200 }) {
     if (job.running) throw new NotNow('Steel is already working on something. Wait for it to finish.');
     job = { running: true, label, done: 0, total: 1, errors: [] };
     const mine = job;
+    const rest = stayAwake(); // a free host would otherwise go to sleep partway through
     mine.finished = work(mine)
       .catch(err => { console.error(err); mine.errors.push(err.message); })
-      .finally(() => { mine.running = false; });
+      .finally(() => { mine.running = false; rest(); });
     return mine.finished;
   }
 
-  const draftEdition = (count = 5) => start('Choosing the top stories', async j => {
+  async function pickTopics(count) {
     const avoid = await store.recentHeadlines();
     const found = await ai.research({ system: P.RULES, prompt: P.pickPrompt({ count, today: today().long, avoid }), maxSearches: 8 });
     const { topics } = await ai.shape({
@@ -92,18 +103,78 @@ export function createNewsroom({ ai, store, today, readerLimit = 200 }) {
     });
     const picks = topics.sort((a, b) => a.rank - b.rank).slice(0, count);
     if (!picks.length) throw new Error('No stories were found.');
-    j.total = picks.length;
-    for (const [i, { topic }] of picks.entries()) {
-      j.label = `Writing story ${i + 1} of ${picks.length}`;
-      try {
-        await store.saveStory(await writeStory(topic), { editionDate: today().iso, position: i });
-      } catch (err) {
-        console.error(err);
-        j.errors.push(`${topic.slice(0, 90)}: ${err.message}`);
+    return picks.map(({ topic }) => ({ topic }));
+  }
+
+  // Writes each story in the plan as a draft, skipping any already dealt with.
+  // One story failing doesn't stop the rest.
+  async function writeAll(j, plan, iso, saved = async () => {}) {
+    j.total = plan.length;
+    for (const [i, x] of plan.entries()) {
+      j.label = `Writing story ${i + 1} of ${plan.length}`;
+      if (!x.id && !x.error) {
+        try {
+          x.id = await store.saveStory(await writeStory(x.topic), { editionDate: iso, position: i });
+        } catch (err) {
+          console.error(err);
+          x.error = err.message;
+          j.errors.push(`${x.topic.slice(0, 90)}: ${err.message}`);
+        }
+        await saved();
       }
       j.done = i + 1;
     }
+  }
+
+  const draftEdition = (count = 5) => start('Choosing the top stories', async j => writeAll(j, await pickTopics(count), today().iso));
+
+  // ---- the daily edition ------------------------------------------------
+  // Nothing here runs on a timer, because a free host puts the site to sleep. Any
+  // visit after DAILY_HOUR starts the day's run if nobody has yet, and a scheduled
+  // visit each morning (.github/workflows) makes sure there is one.
+  const DAILY_HOUR = 4;
+  const DAILY_COUNT = 5;
+  const FEWEST_TO_PUBLISH = 3; // with fewer, yesterday's edition stays up and the drafts wait
+  let finished = '';
+
+  async function checkDaily() {
+    const { iso, hour } = today();
+    if (!ai || hour < DAILY_HOUR || finished === iso || job.running) return;
+    const { mode, from } = await store.dailySetting();
+    if (mode === 'off' || iso < from) return;
+    const run = await store.claimDaily(iso);
+    if (run && !job.running) runDaily(iso, run.plan);
+    else if (!run && (await store.dailyRun(iso))?.status === 'done') finished = iso;
+  }
+
+  const runDaily = (iso, plan) => start('Choosing the top stories', async j => {
+    try {
+      if (!plan.some(x => x.id)) plan = plan.map(({ topic }) => ({ topic })); // nothing worked last time, so try them all again
+      if (!plan.length) plan = await pickTopics(DAILY_COUNT);
+      await store.saveDaily(iso, { plan });
+      await writeAll(j, plan, iso, () => store.saveDaily(iso, { plan }));
+      const ids = plan.map(x => x.id).filter(Boolean);
+      if (!ids.length) throw new Error('None of the stories could be written.');
+
+      let ready = [];
+      if ((await store.dailySetting()).mode === 'publish') ready = await store.passed(ids);
+      if (ready.length < FEWEST_TO_PUBLISH) ready = [];
+      if (ready.length) await store.publishEdition(ready, iso, { auto: true });
+      await store.saveDaily(iso, { plan, status: 'done', written: ids.length, published: ready.length });
+    } catch (err) {
+      await store.saveDaily(iso, { plan, status: 'failed', error: err.message });
+      throw err;
+    }
   });
+
+  // For the morning visit: a plain word, nothing private.
+  async function dailyState() {
+    const { iso } = today();
+    const { mode, from } = await store.dailySetting();
+    if (!ai || mode === 'off') return 'off';
+    if (iso < from) return 'scheduled';
+    return (await store.dailyRun(iso))?.status ?? 'waiting';
+  }
 
   const draftStory = (topic, replaces) => start(replaces ? 'Writing an updated version' : 'Writing the story', async j => {
     await store.saveStory(await writeStory(topic), { editionDate: replaces?.edition_date ?? today().iso, position: 99, replacesId: replaces?.id ?? null });
@@ -190,5 +261,5 @@ export function createNewsroom({ ai, store, today, readerLimit = 200 }) {
     return { result: 'added', question: { ...made, answer: null, followUps: [] } };
   }
 
-  return { draftEdition, draftStory, answerFor, ask, job: () => { const { finished, ...rest } = job; return rest; }, enabled: !!ai };
+  return { draftEdition, draftStory, checkDaily, dailyState, answerFor, ask, job: () => { const { finished, ...rest } = job; return rest; }, enabled: !!ai };
 }

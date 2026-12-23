@@ -1,0 +1,31 @@
+# Steel sleeps when nobody is using it. This visits it each morning, which starts
+# the day's edition, and keeps checking until the stories are written. It holds no
+# passwords: the site decides for itself whether today's edition is due.
+name: Morning edition
+on:
+  schedule: # these times are UTC
+    - cron: "17 12 * * *" # 4:17 a.m. Pacific in winter, 5:17 in summer
+    - cron: "17 14 * * *" # a second visit, in case the first one failed
+  workflow_dispatch:
+permissions: {}
+concurrency: morning-edition
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Wake Steel and wait for today's stories
+        env:
+          SITE: https://steel-4p9a.onrender.com
+        run: |
+          for try in $(seq 1 60); do
+            state=$(curl -fsS --max-time 100 "$SITE/api/daily" | jq -r .state) || state=unreachable
+            echo "$(date -u +%H:%M) $state"
+            case "$state" in
+              done|off|scheduled) exit 0 ;;
+              failed) echo "::error::Today's edition didn't finish. The reason is on $SITE/admin"; exit 1 ;;
+            esac
+            sleep 60
+          done
+          echo "::error::Steel didn't finish within an hour."
+          exit 1

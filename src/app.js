@@ -54,9 +54,19 @@ export async function createApp({ store, newsroom, auth, today, siteUrl = '', se
 <meta property="og:url" content="${esc(url)}">
 <link rel="canonical" href="${esc(url)}">` : ''}`;
     const list = stories.map(s => `<article class="card"><div class="top"><div><span>${esc(s.topic)}</span></div><h2>${esc(s.headline)}</h2></div><div class="body"><p>${esc(s.summary)}</p></div></article>`).join('');
-    res.type('html').send(page.replace('<!--head-->', () => head).replace('<!--stories-->', () => list));
+    // Say what actually happened: some editions go live without an editor reading them first.
+    const auto = stories.some(s => s.auto);
+    const chosen = auto
+      ? 'Stories are chosen, written and published automatically each morning. Any story with a serious problem in the fact-check is held back for an editor.'
+      : 'An editor reviews each story before it appears.';
+    const written = auto
+      ? 'Answers are checked by a second AI pass, not by a person, so they can contain mistakes.'
+      : 'The editor reviews the first set of answers on each story. Answers to follow-ups and reader questions are written the first time someone taps them and checked by a second AI pass, so they can contain mistakes.';
+    res.type('html').send(page.replace('<!--head-->', () => head).replace('<!--stories-->', () => list).replace('<!--chosen-->', chosen).replace('<!--written-->', written));
   }
-  app.get('/', async (req, res) => { visitor(req, res); render(res, await store.live()); });
+  // Starting the day's edition never holds up or breaks the page.
+  const daily = () => newsroom.checkDaily().catch(err => console.error('Daily edition:', err));
+  app.get('/', async (req, res) => { visitor(req, res); daily(); render(res, await store.live()); });
   app.get('/story/:slug', async (req, res) => {
     const story = await store.bySlug(req.params.slug);
     if (!story) return res.redirect(302, '/');
@@ -76,6 +86,8 @@ export async function createApp({ store, newsroom, auth, today, siteUrl = '', se
     const stories = await store.live();
     res.json({ canAsk: newsroom.enabled, date: stories.map(s => s.editionDate).sort().at(-1) ?? null, stories });
   });
+  // The scheduled morning visit asks this until the edition is finished.
+  pub.get('/daily', async (req, res) => { await daily(); res.set('Cache-Control', 'no-store').json({ state: await newsroom.dailyState() }); });
   pub.get('/stories/:slug', async (req, res) => {
     const story = await store.bySlug(req.params.slug);
     return story ? res.json({ story }) : res.status(404).json({ error: 'That story isn’t here.' });
@@ -116,17 +128,19 @@ export async function createApp({ store, newsroom, auth, today, siteUrl = '', se
     if (auth.login(res, req.body?.password)) return res.json({ ok: true });
     res.status(401).json({ error: auth.enabled ? 'That password didn’t match.' : 'Set ADMIN_PASSWORD, then restart Steel.' });
   });
-  ed.post('/cron/edition', (req, res) => {
-    if (!auth.isCron(req)) return res.status(401).json({ error: 'Not allowed.' });
-    newsroom.draftEdition(5);
-    res.status(202).json({ ok: true, note: 'Drafts are being written. Review them at /admin.' });
-  });
   ed.use((req, res, next) => (auth.isEditor(req) ? next() : res.status(401).json({ error: 'Sign in first.' })));
   ed.post('/logout', (req, res) => { auth.logout(res); res.json({ ok: true }); });
   ed.get('/job', (req, res) => res.json(newsroom.job()));
   ed.get('/state', async (req, res) => {
-    const [drafts, live, archived, numbers] = await Promise.all([store.forEditor('draft'), store.forEditor('live'), store.forEditor('archived'), store.numbers(today().iso)]);
-    res.json({ enabled: newsroom.enabled, job: newsroom.job(), drafts, live, archived: archived.map(({ id, slug, headline, editionDate }) => ({ id, slug, headline, editionDate })), ...numbers });
+    const { iso } = today();
+    const [drafts, live, archived, numbers, setting, run] = await Promise.all([store.forEditor('draft'), store.forEditor('live'), store.forEditor('archived'), store.numbers(iso), store.dailySetting(), store.dailyRun(iso)]);
+    res.json({ enabled: newsroom.enabled, job: newsroom.job(), daily: { ...setting, today: iso, run }, drafts, live, archived: archived.map(({ id, slug, headline, editionDate }) => ({ id, slug, headline, editionDate })), ...numbers });
+  });
+  ed.post('/daily', async (req, res) => {
+    const mode = req.body?.mode;
+    if (!['off', 'draft', 'publish'].includes(mode)) return res.status(400).json({ error: 'Choose one of the three settings.' });
+    await store.setDaily(mode, today().iso);
+    res.json({ ok: true });
   });
   ed.post('/edition', (req, res) => {
     newsroom.draftEdition(Math.min(8, Math.max(1, Number(req.body?.count) || 5)));
@@ -139,7 +153,10 @@ export async function createApp({ store, newsroom, auth, today, siteUrl = '', se
     res.status(202).json({ ok: true });
   });
   ed.post('/publish', async (req, res) => {
-    const ids = (await store.forEditor('draft')).filter(s => !s.replacesId).map(s => s.id);
+    // Only the newest day's drafts. Ones left over from earlier days are added one at a time.
+    const drafts = (await store.forEditor('draft')).filter(s => !s.replacesId);
+    const newest = drafts.map(s => s.editionDate).sort().at(-1);
+    const ids = drafts.filter(s => s.editionDate === newest).map(s => s.id);
     if (!ids.length) return res.status(400).json({ error: 'There are no new drafts to publish.' });
     await store.publishEdition(ids, today().iso);
     res.json({ ok: true });

@@ -2,7 +2,7 @@
 import { arrange } from './rank.js';
 
 const STORY = `id, slug, topic, headline, summary, summary_sources, status, position,
-  edition_date::text as edition_date, reported_at, replaces_id, published_at`;
+  edition_date::text as edition_date, reported_at, replaces_id, published_at, auto`;
 
 export const slugify = text => text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '')
   .trim().split(/[\s_-]+/).slice(0, 9).join('-');
@@ -34,7 +34,7 @@ export function createStore(db) {
       const order = arrange(roots);
       return {
         id: s.id, slug: s.slug, topic: s.topic, headline: s.headline, summary: s.summary, summarySources: s.summary_sources,
-        editionDate: s.edition_date, reportedAt: s.reported_at,
+        editionDate: s.edition_date, reportedAt: s.reported_at, auto: s.auto,
         ...(editor && { status: s.status, flags: s.flags, replacesId: s.replaces_id }),
         sources: sources.filter(x => x.story_id === s.id).map(({ n, outlet, title, url }) => ({ n, outlet, title, url })),
         ...(editor ? { questions: roots.map(shape) } : { questions: order.top.map(shape), more: order.more.map(shape) }),
@@ -134,10 +134,10 @@ export function createStore(db) {
   const report = (questionId, note) => q(`insert into reports (question_id, note) values ($1,$2)`, [questionId, note]);
 
   // ---- publishing -------------------------------------------------------
-  const publishEdition = (ids, date) => tx(async run => {
+  const publishEdition = (ids, date, { auto = false } = {}) => tx(async run => {
     await run(`update stories set status = 'archived' where status = 'live'`);
     for (const [i, id] of ids.entries()) {
-      await run(`update stories set status = 'live', position = $2, edition_date = $3, published_at = now() where id = $1 and status = 'draft'`, [id, i, date]);
+      await run(`update stories set status = 'live', position = $2, edition_date = $3, auto = $4, published_at = now() where id = $1 and status = 'draft'`, [id, i, date, auto]);
     }
   });
   const publishOne = id => tx(async run => {
@@ -145,7 +145,7 @@ export function createStore(db) {
     if (!s) return;
     const [old] = s.replaces_id ? await run(`update stories set status = 'archived' where id = $1 and status = 'live' returning position, edition_date::text as d`, [s.replaces_id]) : [];
     const [{ next }] = await run(`select coalesce(max(position) + 1, 0) as next from stories where status = 'live'`);
-    await run(`update stories set status = 'live', position = $2, edition_date = coalesce($3::date, edition_date), published_at = now() where id = $1`,
+    await run(`update stories set status = 'live', position = $2, edition_date = coalesce($3::date, edition_date), auto = false, published_at = now() where id = $1`,
       [id, old ? old.position : Number(next), old?.d ?? null]);
   });
   const move = (id, dir) => tx(async run => {
@@ -157,6 +157,36 @@ export function createStore(db) {
     [list[i], list[j]] = [list[j], list[i]];
     for (const [n, x] of list.entries()) await run(`update stories set position = $2 where id = $1`, [x, n]);
   });
+
+  // ---- the daily edition ------------------------------------------------
+  // mode: 'off', 'draft' (wait for the editor) or 'publish'. from: the first day it runs.
+  const dailySetting = async () => (await one(`select value from settings where key = 'daily'`))?.value ?? { mode: 'off', from: '9999-12-31' };
+  const setDaily = (mode, day) => tx(async run => {
+    const [now] = await run(`select value from settings where key = 'daily'`);
+    // Turning it on starts tomorrow, so it never sets off a surprise run.
+    const [{ next }] = await run(`select ($1::date + 1)::text as next`, [day]);
+    const from = now && now.value.mode !== 'off' ? now.value.from : next;
+    await run(`insert into settings (key, value) values ('daily', $1) on conflict (key) do update set value = excluded.value`, [JSON.stringify({ mode, from })]);
+  });
+  const initDaily = async day => { if (!await one(`select 1 as yes from settings where key = 'daily'`)) await setDaily('draft', day); };
+
+  // Hands the day's run to exactly one caller. A run that stopped partway, or
+  // failed, can be taken up again after 20 minutes, three tries a day at most.
+  const claimDaily = day => one(
+    `insert into daily (day) values ($1) on conflict (day) do update
+       set status = 'running', attempts = daily.attempts + 1, error = null, updated_at = now()
+       where daily.status <> 'done' and daily.attempts < 3 and daily.updated_at < now() - interval '20 minutes'
+     returning plan`, [day]);
+  const saveDaily = (day, { plan, status = 'running', written = 0, published = 0, error = null }) => q(
+    `update daily set plan = $2, status = $3, written = $4, published = $5, error = $6, updated_at = now() where day = $1`,
+    [day, JSON.stringify(plan), status, written, published, error]);
+  const dailyRun = async day => one(`select status, attempts, written, published, error, updated_at from daily where day = $1`, [day]);
+  // Which of these drafts the fact-check found nothing serious in.
+  const passed = async ids => {
+    const rows = await q(`select id from stories where id = any($1::int[]) and status = 'draft'
+      and not exists (select 1 from jsonb_array_elements(flags) f where (f->>'serious')::boolean)`, [ids]);
+    return ids.filter(id => rows.some(r => r.id === id));
+  };
 
   // ---- editing ----------------------------------------------------------
   const story = id => one(`select ${STORY} from stories where id = $1`, [id]);
@@ -201,6 +231,6 @@ export function createStore(db) {
   const recentHeadlines = async () => (await q(`select headline from stories where created_at > now() - interval '3 days' order by id desc limit 20`)).map(x => x.headline);
 
   return { live, bySlug, forEditor, context, visibleQuestions, answer, followUps, saveStory, saveAnswer, addReaderQuestion, tap, seen, report,
-    publishEdition, publishOne, move, story, editStory, setStatus, deleteDraft, editQuestion, pin, editAnswer, clearAnswer,
+    publishEdition, publishOne, move, dailySetting, setDaily, initDaily, claimDaily, saveDaily, dailyRun, passed, story, editStory, setStatus, deleteDraft, editQuestion, pin, editAnswer, clearAnswer,
     resolveReport, addUsage, takeTurn, numbers, count, recentHeadlines };
 }

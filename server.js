@@ -15,6 +15,8 @@ const db = await openDb({ url: env.DATABASE_URL, dataDir: '.data' });
 const store = createStore(db);
 if (env.SAMPLE_EDITION !== 'false' && await seedSample(store)) console.log('Added the sample edition.');
 
+await store.initDaily(today().iso);
+
 const ai = createAI({
   apiKey: env.ANTHROPIC_API_KEY,
   model: env.MODEL || 'claude-sonnet-5-6',
@@ -22,9 +24,16 @@ const ai = createAI({
   onUsage: u => store.addUsage(today().iso, u),
 });
 const readerLimit = Number.isFinite(parseInt(env.READER_DAILY_LIMIT, 10)) ? parseInt(env.READER_DAILY_LIMIT, 10) : 50;
-const newsroom = createNewsroom({ ai, store, today, readerLimit });
-const auth = createAuth({ password: env.ADMIN_PASSWORD, secret: env.SESSION_SECRET, cronSecret: env.CRON_SECRET, secure });
-const app = await createApp({ store, newsroom, auth, today, siteUrl: env.SITE_URL || env.RENDER_EXTERNAL_URL || '', secure });
+const siteUrl = env.SITE_URL || env.RENDER_EXTERNAL_URL || '';
+// While a job is running, visit the site every few minutes so a free host doesn't put it to sleep.
+const stayAwake = () => {
+  if (!siteUrl) return () => {};
+  const timer = setInterval(() => fetch(new URL('/healthz', siteUrl)).catch(() => {}), 5 * 60000);
+  return () => clearInterval(timer);
+};
+const newsroom = createNewsroom({ ai, store, today, readerLimit, stayAwake });
+const auth = createAuth({ password: env.ADMIN_PASSWORD, secret: env.SESSION_SECRET, secure });
+const app = await createApp({ store, newsroom, auth, today, siteUrl, secure });
 
 const port = env.PORT || 3000;
 const server = app.listen(port, err => {

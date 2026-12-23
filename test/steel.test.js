@@ -12,18 +12,20 @@ import { outletName } from '../src/outlets.js';
 import { clock } from '../src/today.js';
 import { fakeClaude, story, pages } from './fake-claude.js';
 
-const today = clock('America/Los_Angeles');
+const realToday = clock('America/Los_Angeles');
 
 // TEST_DATABASE_URL runs the same tests against a real Postgres server.
 async function steel(t, { script, claude = true, readerLimit = 200, sample = false } = {}) {
+  const now = {}; // lets a test set the date and hour
+  const today = () => ({ ...realToday(), ...now });
   const db = await openDb({ url: process.env.TEST_DATABASE_URL });
-  if (process.env.TEST_DATABASE_URL) await db.q('truncate stories, usage restart identity cascade');
+  if (process.env.TEST_DATABASE_URL) await db.q('truncate stories, usage, daily, settings restart identity cascade');
   const store = createStore(db);
   if (sample) await seedSample(store);
   const fake = fakeClaude(script);
   const ai = claude ? createAI({ client: fake, model: 'claude-sonnet-5-6', fastModel: 'claude-haiku-5-5', onUsage: u => store.addUsage(today().iso, u) }) : null;
   const newsroom = createNewsroom({ ai, store, today, readerLimit });
-  const auth = createAuth({ password: 'open sesame', secret: 's', cronSecret: 'cron', secure: false });
+  const auth = createAuth({ password: 'open sesame', secret: 's', secure: false });
   const app = await createApp({ store, newsroom, auth, today, siteUrl: 'https://steel.test' });
   const server = await new Promise(r => { const s = app.listen(0, () => r(s)); });
   t.after(async () => { server.close(); server.closeAllConnections(); await db.close(); });
@@ -49,7 +51,7 @@ async function steel(t, { script, claude = true, readerLimit = 200, sample = fal
     await editor('/api/admin/publish', {});
     return (await person()('/api/edition')).json.stories[0];
   };
-  return { db, store, newsroom, fake, person, editor, signIn, idle, publish };
+  return { db, store, newsroom, fake, person, editor, signIn, idle, publish, now };
 }
 
 test('source marks come from real citations, one number per page', () => {
@@ -76,7 +78,7 @@ test('ranking goes by tap rate, and holds places for the pinned and new question
 });
 
 test('drafting an edition writes, cleans and holds stories for review', async t => {
-  const s = await steel(t, { script: { story: n => (n === 2 ? { ...story(), questions: [] } : story()), check: () => ({ problems: [{ where: 'Summary', problem: 'Vague.', serious: true }] }) } });
+  const s = await steel(t, { script: { story: (n, p) => (p.messages[0].content.includes('Second story') ? { ...story(), questions: [] } : story()), check: () => ({ problems: [{ where: 'Summary', problem: 'Vague.', serious: true }] }) } });
   await s.signIn();
   assert.equal((await s.editor('/api/admin/edition', { count: 2 })).status, 202);
   assert.equal((await s.editor('/api/admin/edition', { count: 2 })).status, 503); // one job at a time
@@ -95,13 +97,14 @@ test('drafting an edition writes, cleans and holds stories for review', async t 
   assert.equal(d.questions[1].answer.sides.length, 2);
   assert.deepEqual(d.questions[0].followUps.map(q => q.text), ['Which bridges come first?']); // the repeat is dropped
   assert.equal(d.flags[0].problem, 'Vague.');
+  assert.ok(s.fake.calls.filter(c => c.kind === 'story')[1].params.messages[0].content.includes('Summary: Vague.')); // it got one chance to fix it
   assert.ok(spend.today > 0);
   assert.ok(s.fake.calls.find(c => c.kind === 'story').params.messages[0].content.includes('Congress passes a bridge bill')); // most important first
 
   await s.editor('/api/admin/publish', {});
   const live = (await s.person()('/api/edition')).json;
   assert.equal(live.stories.length, 1);
-  assert.equal(live.date, today().iso);
+  assert.equal(live.date, realToday().iso);
   assert.ok(!('flags' in live.stories[0]) && !JSON.stringify(live).includes('askedAs'));
 });
 
@@ -204,15 +207,12 @@ test('an updated version replaces the old story and keeps reader questions', asy
 test('the editor page needs the password', async t => {
   const s = await steel(t, { sample: true });
   const stranger = s.person();
-  for (const [path, body, method] of [['/api/admin/state'], ['/api/admin/publish', {}], ['/api/admin/stories/1/takedown', {}], ['/api/admin/questions/1', { hidden: true }, 'PATCH'], ['/api/admin/edition', {}], ['/api/admin/job']]) {
+  for (const [path, body, method] of [['/api/admin/state'], ['/api/admin/publish', {}], ['/api/admin/stories/1/takedown', {}], ['/api/admin/questions/1', { hidden: true }, 'PATCH'], ['/api/admin/edition', {}], ['/api/admin/daily', { mode: 'publish' }], ['/api/admin/job']]) {
     assert.equal((await stranger(path, body, method)).status, 401, path);
   }
   assert.equal((await stranger('/api/admin/login', { password: 'nope' })).status, 401);
   assert.equal((await stranger('/api/admin/login', {})).status, 401);
   assert.equal((await stranger('/api/admin/state', undefined, 'GET', { cookie: `steel_editor=${Date.now() + 1e6}.${'0'.repeat(64)}` })).status, 401);
-  assert.equal((await stranger('/api/admin/cron/edition', {})).status, 401);
-  assert.equal((await stranger('/api/admin/cron/edition', {}, 'POST', { authorization: 'Bearer cron' })).status, 202);
-  await s.idle();
   assert.equal((await s.signIn()).status, 200);
   assert.equal((await s.editor('/api/admin/state')).json.live.length, 5);
   await s.editor('/api/admin/logout', {});
@@ -280,4 +280,138 @@ test('pages carry the headlines, escaped, and links that preview', async t => {
   assert.equal((await s.person()('/api/nothing')).status, 404);
   assert.equal((await s.person()('/api/questions/abc/open', {})).status, 404);
   assert.equal((await s.person()('/src/app.js')).status, 302); // server code isn't served
+});
+
+// ---- the daily edition ---------------------------------------------------
+const five = { pick: () => ({ topics: [1, 2, 3, 4, 5].map(rank => ({ topic: `Topic number ${rank}`, rank })) }) };
+const settle = async s => { await new Promise(r => setTimeout(r, 30)); await s.idle(); await new Promise(r => setTimeout(r, 10)); };
+const morning = async (t, mode, script = {}) => {
+  const s = await steel(t, { sample: true, script: { ...five, ...script } });
+  Object.assign(s.now, { iso: '2027-01-04', hour: 9 });
+  await s.store.initDaily('2027-01-04');
+  await s.signIn();
+  await s.editor('/api/admin/daily', { mode });
+  s.state = async () => (await s.person()('/api/daily')).json.state;
+  s.scans = () => s.fake.calls.filter(c => c.kind === 'scan').length;
+  return s;
+};
+
+test('the daily edition starts the day after it is turned on, once, and not before 4 a.m.', async t => {
+  const s = await morning(t, 'draft');
+  assert.equal(await s.state(), 'scheduled');
+  await s.person()('/');
+  await settle(s);
+  assert.equal(s.scans(), 0); // no surprise run on the day it's switched on
+
+  Object.assign(s.now, { iso: '2027-01-05', hour: 3 });
+  assert.equal(await s.state(), 'waiting');
+  s.now.hour = 4;
+  await Promise.all(Array.from({ length: 8 }, () => s.person()('/'))); // eight visitors at the same moment
+  await settle(s);
+  assert.equal(s.scans(), 1);
+  assert.equal(await s.state(), 'done');
+  await s.person()('/');
+  await settle(s);
+  assert.equal(s.scans(), 1);
+
+  const st = (await s.editor('/api/admin/state')).json;
+  assert.equal(st.drafts.length, 5);
+  assert.equal(st.live.length, 5); // the old edition stays up until the editor publishes
+  assert.equal(st.live[0].editionDate, '2026-12-22');
+  assert.deepEqual([st.daily.run.status, st.daily.run.written, st.daily.run.published], ['done', 5, 0]);
+
+  Object.assign(s.now, { iso: '2027-01-06' });
+  await s.person()('/');
+  await settle(s);
+  assert.equal(s.scans(), 2);
+  await s.editor('/api/admin/publish', {});
+  const live = (await s.person()('/api/edition')).json;
+  assert.equal(live.stories.length, 5); // only the newest day's drafts, not yesterday's leftovers
+  assert.equal((await s.editor('/api/admin/state')).json.drafts.length, 5);
+  assert.ok((await s.person()('/')).text.includes('An editor reviews each story'));
+});
+
+test('automatic publishing holds back what the fact-check flags, and says so on the site', async t => {
+  const bad = p => /Topic number [24]/.test(p);
+  let flagged = false;
+  const s = await morning(t, 'publish', {
+    story: (n, p) => { flagged = bad(p.messages[0].content); return { ...story(), headline: `${p.messages[0].content.match(/Topic number \d/)[0]} happens` }; },
+    check: () => ({ problems: flagged ? [{ where: 'Summary', problem: 'Not supported.', serious: true }] : [{ where: 'Headline', problem: 'Wordy.', serious: false }] }),
+  });
+  s.now.iso = '2027-01-05';
+  assert.equal(await s.state(), 'running');
+  await settle(s);
+  const live = (await s.person()('/api/edition')).json;
+  assert.deepEqual(live.stories.map(x => x.headline), ['Topic number 1 happens', 'Topic number 3 happens', 'Topic number 5 happens']);
+  assert.equal(live.date, '2027-01-05');
+  assert.ok(live.stories.every(x => x.auto));
+  const home = (await s.person()('/')).text;
+  assert.ok(home.includes('published automatically each morning') && !home.includes('An editor reviews each story'));
+
+  const { drafts, daily } = (await s.editor('/api/admin/state')).json;
+  assert.deepEqual(drafts.map(d => d.headline), ['Topic number 2 happens', 'Topic number 4 happens']);
+  assert.deepEqual([daily.run.written, daily.run.published], [5, 3]);
+  await s.editor(`/api/admin/stories/${drafts[0].id}/publish`, {}); // the editor checked this one
+  assert.equal((await s.person()('/api/edition')).json.stories.at(-1).auto, false);
+});
+
+test('with too few good stories, yesterday’s edition stays up', async t => {
+  let n = 0;
+  const s = await morning(t, 'publish', { check: () => ({ problems: ++n > 2 ? [{ where: 'Summary', problem: 'Not supported.', serious: true }] : [] }) });
+  s.now.iso = '2027-01-05';
+  await s.state();
+  await settle(s);
+  assert.equal((await s.person()('/api/edition')).json.date, '2026-12-22');
+  assert.equal((await s.editor('/api/admin/state')).json.drafts.length, 5);
+  assert.equal(await s.state(), 'done');
+});
+
+test('an interrupted run picks up where it stopped', async t => {
+  const s = await morning(t, 'publish');
+  s.now.iso = '2027-01-05';
+  const done = await s.store.saveStory({ topic: 'T', headline: 'Written before the interruption', summary: 'S', summarySources: [1], sources: [{ n: 1, outlet: 'AP', url: pages.ap[0] }], questions: [] }, { editionDate: '2027-01-05' });
+  const plan = [{ topic: 'Topic number 1', id: done }, { topic: 'Topic number 2' }, { topic: 'Topic number 3' }];
+  await s.db.q(`insert into daily (day, plan, updated_at) values ('2027-01-05', $1, now() - interval '5 minutes')`, [JSON.stringify(plan)]);
+  await s.state();
+  await settle(s);
+  assert.equal(s.fake.calls.length, 0); // it might still be running elsewhere
+  await s.db.q(`update daily set updated_at = now() - interval '25 minutes'`);
+  await s.state();
+  await settle(s);
+  assert.equal(s.scans(), 0);
+  assert.equal(s.fake.calls.filter(c => c.kind === 'research').length, 2); // only the two that were missing
+  const { stories } = (await s.person()('/api/edition')).json;
+  assert.equal(stories.length, 3);
+  assert.equal(stories[0].headline, 'Written before the interruption');
+});
+
+test('a failed run is reported, retried later, and gives up after three tries', async t => {
+  const s = await morning(t, 'publish', { scan: () => { throw new Error('credit balance is too low'); } });
+  s.now.iso = '2027-01-05';
+  for (const tries of [1, 2, 3, 3]) {
+    await s.state();
+    await settle(s);
+    assert.equal(s.scans(), tries);
+    assert.equal(await s.state(), 'failed');
+    await settle(s);
+    assert.equal(s.scans(), tries); // not again straight away
+    await s.db.q(`update daily set updated_at = now() - interval '25 minutes'`);
+  }
+  const { daily } = (await s.editor('/api/admin/state')).json;
+  assert.match(daily.run.error, /credit balance/);
+  assert.ok(!(await s.person()('/api/daily')).text.includes('credit')); // the reason is only for the editor
+  assert.equal((await s.person()('/')).status, 200);
+});
+
+test('off means off, and bad settings are refused', async t => {
+  const s = await morning(t, 'off');
+  s.now.iso = '2027-01-05';
+  assert.equal(await s.state(), 'off');
+  await settle(s);
+  assert.equal(s.fake.calls.length, 0);
+  assert.equal((await s.editor('/api/admin/daily', { mode: 'whenever' })).status, 400);
+  await s.editor('/api/admin/daily', { mode: 'publish' });
+  assert.equal(await s.state(), 'scheduled');
+  await s.editor('/api/admin/daily', { mode: 'draft' }); // switching between the two keeps the start date
+  assert.equal((await s.editor('/api/admin/state')).json.daily.from, '2027-01-06');
 });

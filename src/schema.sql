@@ -70,3 +70,20 @@ create table if not exists usage (
   output_tokens bigint not null default 0,
   cost numeric not null default 0
 );
+
+-- Added with the daily edition. Everything here must be safe to run again.
+alter table stories add column if not exists auto boolean not null default false; -- went live without an editor
+create table if not exists settings (
+  key text primary key,
+  value jsonb not null
+);
+create table if not exists daily (          -- one row per day, so a day is never done twice
+  day date primary key,
+  status text not null default 'running' check (status in ('running','done','failed')),
+  plan jsonb not null default '[]',         -- [{topic, id?, error?}], so an interrupted run can pick up where it stopped
+  attempts int not null default 1,
+  written int not null default 0,
+  published int not null default 0,
+  error text,
+  updated_at timestamptz not null default now()
+);

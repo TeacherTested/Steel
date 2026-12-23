@@ -97,12 +97,37 @@ function item(s, kind) {
   return box;
 }
 
+const shortDay = iso => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+// The setting for each morning's edition, and how today's went.
+function morning({ mode, from, today, run }) {
+  const pick = h('select', { id: 'daily', onchange: act(() => api('/admin/daily', { mode: pick.value })) },
+    [['draft', 'Write drafts for me'], ['publish', 'Publish automatically'], ['off', 'Off']]
+      .map(([value, label]) => h('option', { value, selected: value === mode }, label)));
+  const held = run ? run.written - run.published : 0;
+  const status = mode === 'off' ? 'Nothing runs on its own.'
+    : today < from ? `Starts ${shortDay(from)}, early in the morning Pacific time.`
+    : !run ? 'Today’s edition hasn’t started yet.'
+    : run.status === 'running' ? (state.job.running ? 'Today’s edition is being written.' : 'Today’s edition stopped partway. Steel picks it up again when someone next visits.')
+    : run.status === 'failed' ? `Today’s edition didn’t finish: ${run.error} ${run.attempts < 3 ? 'Steel will try again later today.' : 'Steel has stopped trying for today.'}`
+    : run.published ? `Today: ${plural(run.published, 'story', 'stories')} published${held ? `, ${held} held back for you to check` : ''}.`
+    : mode === 'publish' ? 'Today: too few stories passed the fact-check, so nothing was published. The drafts are waiting for you.'
+    : `Today: ${plural(run.written, 'draft', 'drafts')} written.`;
+  return h('section', { className: 'morning' }, h('label', { htmlFor: 'daily' }, 'Every morning'), pick,
+    h('p', { className: run?.status === 'failed' && mode !== 'off' ? 'flag' : 'note' }, status),
+    mode === 'publish' ? h('p', { className: 'note' }, 'Steel picks five stories, and holds back any with a serious fact-check problem. The site tells readers that stories are published automatically.') : '');
+}
+
 function draw() {
   const { reading: r, spend, job } = state;
   const rate = r.opened ? `${Math.round(100 * r.second / r.opened)}%` : '–';
   const count = h('select', { id: 'count', 'aria-label': 'How many stories' }, [3, 4, 5, 6, 7].map(n => h('option', { value: n, selected: n === 5 }, String(n))));
   const topic = h('input', { type: 'text', id: 'topic', placeholder: 'Or describe one story to add', 'aria-label': 'Describe a story' });
-  const fresh = state.drafts.filter(d => !d.replacesId).length;
+  const newest = state.drafts.filter(d => !d.replacesId).map(d => d.editionDate).sort().at(-1);
+  const older = state.drafts.filter(d => !d.replacesId && d.editionDate < newest);
+  const current = state.drafts.filter(d => !older.includes(d));
+  const fresh = current.filter(d => !d.replacesId).length;
+  const replacing = state.live.some(s => s.editionDate >= newest); // this day's edition is already up
   desk.replaceChildren(
     h('header', {}, h('h1', {}, 'Steel editor'), h('span', {}, h('a', { href: '/' }, 'View the site'), ' ', button('Sign out', async () => { await api('/admin/logout', {}); login(); }, 'link'))),
     h('div', { className: 'nums' },
@@ -114,13 +139,17 @@ function draw() {
     job.running ? h('div', { className: 'job', role: 'status' }, `${job.label}…`, h('progress', { max: job.total, value: job.done })) : '',
     ...job.errors.map(e => h('p', { className: 'flag' }, e)),
     h('p', { className: 'msg', role: 'alert' }, message),
+    state.enabled ? morning(state.daily) : '',
     state.enabled && !job.running ? h('div', { className: 'bar' },
       button('Find today’s top stories', () => api('/admin/edition', { count: Number(count.value) }), 'btn'), count,
       h('form', { onsubmit: act(() => api('/admin/stories', { topic: topic.value })) }, topic, h('button', { className: 'btn alt' }, 'Write it'))) : '',
     h('h2', {}, 'Drafts to review'),
     h('p', { className: 'note' }, state.drafts.length ? 'Readers can’t see these yet. Check each one, then publish.' : 'No drafts right now.'),
-    ...state.drafts.map(s => item(s, 'draft')),
-    fresh ? sure(`Publish ${plural(fresh, 'draft', 'drafts')} as the new edition`, 'This replaces the live stories. Press again.', () => api('/admin/publish', {}), 'btn') : '',
+    ...current.map(s => item(s, 'draft')),
+    fresh ? sure(replacing ? `Replace all ${state.live.length} live stories with ${fresh === 1 ? 'this 1 draft' : `these ${fresh} drafts`}` : `Publish ${plural(fresh, 'draft', 'drafts')} as the new edition`,
+      'This takes down the live stories. Press again.', () => api('/admin/publish', {}), replacing ? 'btn alt' : 'btn') : '',
+    older.length ? h('h2', {}, 'Drafts from earlier days') : '',
+    ...older.map(s => item(s, 'draft')),
     h('h2', {}, 'Live now'),
     state.live.length ? '' : h('p', { className: 'note' }, 'Nothing is live.'),
     ...state.live.map(s => item(s, 'live')),

@@ -4,8 +4,8 @@ The day's biggest national stories as short questions and answers, with sources 
 
 ## How it works
 
-1. **You press "Find today's top stories" on `/admin`.** Claude searches the web, picks the stories, researches each one across several outlets and writes a headline, a short summary, and five or six questions with answers. A second pass checks the draft against the research and flags problems.
-2. **You review the drafts and publish.** New stories never go live on their own.
+1. **Each morning, or when you press "Find today's top stories" on `/admin`, Steel looks for the day's biggest stories.** Claude searches the web, picks the stories, researches each one across several outlets and writes a headline, a short summary, and five or six questions with answers. A second pass checks the draft against the research. Serious problems get one rewrite, and anything left is flagged.
+2. **The stories go live.** Either you review the drafts and publish them, or Steel publishes them itself. You choose on `/admin`.
 3. **Readers tap questions.** The first answers are already written. A follow-up, or a question a reader types in, is written the first time someone taps it, then saved for everyone.
 4. **Questions move up when more of the people who see them tap them.** One "Worth asking" question per story keeps its place no matter what.
 
@@ -19,7 +19,7 @@ Judgment calls such as "Is this a good idea?" get a case for and a case against 
 - `READER_DAILY_LIMIT` caps how many AI jobs readers can set off in a day.
 - Every answer has a "Report a problem" link. Reports show up on `/admin`.
 
-These lower the chance of a mistake. They don't remove it, so read the drafts before you publish.
+These lower the chance of a mistake. They don't remove it, so read the stories, before they go live if you can.
 
 ## Try it on your computer
 
@@ -47,13 +47,17 @@ Then on [Render](https://render.com), choose **New > Blueprint**, pick this repo
 
 `render.yaml` asks for Render's free plan, where a site goes to sleep when nobody is using it. The first visit after a quiet spell is slow.
 
-To have drafts waiting for you each morning, point any scheduler at the site:
+### The daily edition
 
-```
-curl -X POST https://YOUR-SITE/api/admin/cron/edition -H "Authorization: Bearer YOUR_CRON_SECRET"
-```
+**Every morning** on `/admin` has three settings:
 
-You still review and publish them yourself.
+- **Write drafts for me** (the default): five drafts are waiting for you, and yesterday's edition stays up until you publish.
+- **Publish automatically**: the stories go live without you. Any with a serious fact-check problem are held back as drafts. If fewer than three pass, nothing is published and yesterday's edition stays up. The site tells readers that stories are published automatically.
+- **Off**
+
+The run starts after 4 a.m. in the `TIMEZONE` you set. A free host puts the site to sleep, so Steel can't watch the clock itself. Instead, `.github/workflows/morning.yml` has GitHub visit the site each morning, and any other visit that day also starts the run if it hasn't happened. It happens once a day however many visits there are. If it's interrupted it picks up where it stopped, and if it fails it tries again, up to three times.
+
+If you move the site, change the address in `.github/workflows/morning.yml`. GitHub turns off scheduled jobs in a public repo after 60 days without activity. If that happens, turn it back on from the repo's **Actions** tab.
 
 ### What it costs to run
 

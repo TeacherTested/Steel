@@ -104,7 +104,7 @@ export const storySchema = {
 
 const sourceList = sources => sources.map(s => `[${s.n}] ${s.outlet}: ${s.title}`).join('\n');
 
-export const storyPrompt = ({ topic, notes, sources, today }) => `Today is ${today}. Write this story for Steel from the research notes below.
+export const storyPrompt = ({ topic, notes, sources, today, fixes }) => `Today is ${today}. Write this story for Steel from the research notes below.
 
 Story: ${topic}
 
@@ -114,7 +114,7 @@ Write five or six questions, in the order a newcomer would ask them:
 - The rest are fact questions people would really want answered: how it affects them, what happens next, why it happened.
 - Exactly one fact question has worth_asking set to true. It's the question most readers wouldn't think of but would be glad to have seen: a gap in the reporting, a number that doesn't mean what it seems to, a rule that changes the picture.
 - Don't ask a question that the summary already answers.
-
+${fixes?.length ? `\nA fact-checker found these problems in an earlier draft. Don't repeat them:\n${fixes.map(f => `- ${f.where}: ${f.problem}`).join('\n')}\n` : ''}
 <sources>
 ${sourceList(sources)}
 </sources>
